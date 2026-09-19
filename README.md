@@ -45,6 +45,14 @@ await new Promise((resolve) => setTimeout(resolve, 1000));
 
 The delay intentionally exaggerates dynamic server work so that the difference between partial and full prefetching is easy to observe in the browser Network panel.
 
+Each test uses a separate destination to prevent one prefetch strategy from populating the router cache for another test:
+
+```text
+/dashboard/router-prefetch
+/dashboard/link-prefetch
+/dashboard/full-prefetch
+```
+
 ## Running the Reproduction
 
 Install the dependencies:
@@ -60,47 +68,53 @@ pnpm build
 pnpm start
 ```
 
-Open the application and keep the browser **Network** and **Console** panels visible.
+Open the application and keep the browser **Network** panel visible.
 
 The reproduction should be tested using a production build rather than the development server.
 
+A live production deployment is also available through the repository website link.
+
 ## Test 1: Public `router.prefetch()`
 
-Use a unique slug, for example:
+Destination:
 
 ```text
-default-prefetch
+/dashboard/router-prefetch
 ```
 
-Click **Prefetch** and wait for the prefetch requests to complete.
+1. Click **Prefetch**.
+2. Wait for the prefetch requests to complete.
+3. Click **Navigate**.
 
-Then click **Navigate**.
-
-Observe the Network panel. The dynamic server work is still performed during navigation.
+Observe that the dynamic server work is still performed during navigation.
 
 ## Test 2: `<Link prefetch={true}>`
 
-Use a fresh slug, for example:
+Destination:
 
 ```text
-link-full-prefetch
+/dashboard/link-prefetch
 ```
 
-Allow the Link prefetch to complete before navigating.
+The Link performs its full prefetch automatically.
 
-The artificial server work is performed during the full prefetch. The subsequent navigation can therefore complete without waiting for that dynamic work again.
+Wait for the prefetch request to complete, then click **Navigate**.
+
+Observe that the artificial server work has already been performed during prefetching, so navigation does not need to wait for that work again.
 
 ## Test 3: Internal `PrefetchKind.FULL`
 
-Use another fresh slug, for example:
+Destination:
 
 ```text
-internal-full-prefetch
+/dashboard/full-prefetch
 ```
 
-Click **Full Prefetch** and wait for it to complete.
+1. Click **Full Prefetch**.
+2. Wait for the prefetch request to complete.
+3. Click **Navigate**.
 
-Then click **Navigate**.
+Observe that the artificial server work is performed during prefetching and is not required again during navigation.
 
 This demonstrates that `router.prefetch()` can perform the full-prefetch behavior when supplied with Next.js's internal `PrefetchKind.FULL`.
 
