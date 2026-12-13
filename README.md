@@ -1,5 +1,16 @@
 # Next.js Programmatic Full Prefetch Reproduction
 
+> [!NOTE]
+> **Update (Resolved in Next.js 16.5.0+):** The feature proposed in [vercel/next.js#98940](https://github.com/vercel/next.js/discussions/98940) is now officially supported and typed in `useRouter().prefetch()`:
+>
+> ```ts
+> router.prefetch(href, { kind: 'full' })
+> ```
+>
+> You no longer need internal imports or `as any` casts (`PrefetchKind.FULL`). See the [Next.js `useRouter` docs](https://nextjs.org/docs/app/api-reference/functions/use-router#routerprefetch) for details.
+>
+> *(This repository is kept as a historical reproduction and reference for Next.js versions prior to `16.5.0`.)*
+
 A minimal reproduction comparing different prefetch behaviors for dynamic routes in Next.js 16.3.5.
 
 ## What This Demonstrates
